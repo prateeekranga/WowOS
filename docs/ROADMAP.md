@@ -37,8 +37,8 @@ Status: **done**
 | Stand-in core and stage: every surface runs in a plain browser | done |
 | Probe: displays, windows, apps, icons, glass, status, taskbar, shortcuts | done |
 | Test switches in development builds: a slow disk, a silent server, a page that fails, and a dry run that touches no other program | done |
-| Builds with Microsoft's Build Tools | not yet tried |
-| Continuous integration | written: the workflow has never run, because the repository is not published |
+| Builds with Microsoft's Build Tools | compiles and passes the tests on GitHub's machines; a release build and a start of the program not yet tried |
+| Continuous integration | done: runs on every push and pull request since 26 December 2026 |
 
 ## Milestone 1: a safe shell
 

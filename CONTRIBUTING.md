@@ -40,7 +40,9 @@ npm install
 Rust needs a linker. There are two ways to get one.
 
 **With Microsoft's C++ Build Tools.** This is the usual setup for Rust on Windows and should need
-nothing more. It has not been tried on this project yet, so if you use it, please say how it went.
+nothing more. The checks on GitHub run this way (see [Continuous integration](#continuous-integration)):
+the code compiles and the tests pass. A release build and a start of the program made this way have
+not been tried yet, so if you do, please say how it went.
 
 **Without them.** This is the route the project has been built with so far. It needs no installer
 and no administrator rights:
@@ -726,6 +728,16 @@ from `node_modules`, so it needs both. The list depends on the toolchain: a plai
 `target/release/wowos.exe` was built by another one. The plain `x86_64-pc-windows-gnu` target is
 refused, because nobody has looked at the runtime it links in.
 
+**With Rust 1.101.0 the check fails**, and with 1.100.1 it passes. The notices page of 1.101.0 lists 90
+more packages than the one before, and two of them, `rug` and `gmp-mpfr-sys`, are under the LGPL. The tool
+judges every licence the page names, so it stops. Neither package is among the files of the standard
+library that 1.101.0 installs for `x86_64-pc-windows-msvc` (its 21 libraries were listed on 26 December
+2026; the llvm-mingw target was not looked at), so a program built with Microsoft's tools does not contain
+them; they look like tools the Rust project tests its own number code with. What is
+still open is how the tool should tell such an entry from one that is linked in: that is a decision
+about the check and it has not been made. Until then, build what you hand out with 1.100.1, which is
+also what the checks on GitHub use.
+
 The check fails on a licence that is missing, unrecognised or copyleft, on one with weak terms (MPL,
 EPL, CDDL) that nobody has accepted, on a second licence file inside a package that nobody has decided
 about, and on a pinned file that is not the one the tool knows. Each message names the thing and says
@@ -750,6 +762,14 @@ no secrets. It uses Microsoft's C++ Build Tools, while the project is otherwise 
 fails for a reason that has nothing to do with your change, that is the
 first place to look. It does not cover the llvm-mingw route, the release profile or linking, so a change
 to the build settings needs a local release build as well.
+
+It runs with one named release of Rust (`RUST_RELEASE` in the workflow), not with the newest, because the
+licence check reads that release's notices: see [above](#third-party-licences) for what 1.101.0 changed.
+
+Two things that only show there, both met on its first day: the account's temp folder has a short name
+(`C:\Users\RUNNER~1\...`), while Windows answers with long names, so a test that hands a file of its own to
+the Shell and compares the path that comes back spells its folder out first (`util::written_out`); and
+the machine is Windows Server, not Windows 11.
 
 The actions it uses are pinned to a full commit, so a moved tag cannot run other code.
 [.github/dependabot.yml](.github/dependabot.yml) proposes newer ones once a week. Read what changed

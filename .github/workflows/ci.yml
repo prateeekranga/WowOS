@@ -1,10 +1,10 @@
 # The checks CONTRIBUTING.md asks for before a change, run on a Windows machine owned by GitHub.
 #
 # WowOS talks to Windows, so only a Windows runner can build it. A hosted runner has Microsoft's
-# C++ Build Tools, so Rust uses its default (MSVC) toolchain here. The project has so far been
-# built only with llvm-mingw (see CONTRIBUTING.md), so this workflow is also the first time the
-# Build Tools route is tried. If it fails for a reason that has nothing to do with a change, that
-# route is the first thing to look at.
+# C++ Build Tools, so Rust uses its default (MSVC) toolchain here. The programs that are handed out
+# are built with llvm-mingw (see CONTRIBUTING.md), so this workflow is the one place where the Build
+# Tools route is tried: compiling and the tests, not a release build. If it fails for a reason that
+# has nothing to do with a change, that route is the first thing to look at.
 #
 # It publishes nothing, signs nothing and uses no secrets.
 #
@@ -30,6 +30,13 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # The Rust release the checks run with: the one the project is built with, not whatever is newest.
+  # The last step judges the notices that this release carries for the standard library, and a newer
+  # release can name other licences there: 1.101.0 lists the test tools of the library's own workspace
+  # as well, two of them under the LGPL (rug and gmp-mpfr-sys), and the check refuses that until a
+  # person has found out whether such code is in a program. So moving this is a change like any other:
+  # run `node tools/licences.mjs --check` with the new release first.
+  RUST_RELEASE: 1.100.1
 
 jobs:
   check:
@@ -49,14 +56,15 @@ jobs:
           node-version: 24
           cache: npm
 
-      # CONTRIBUTING.md and Cargo.toml: Rust 1.90 or later (rust-version). Stable satisfies that.
+      # CONTRIBUTING.md and Cargo.toml: Rust 1.90 or later (rust-version). RUST_RELEASE, above, says
+      # which one and why it is not simply the newest.
       # A multi-line PowerShell step reports only the exit code of its last command, so every command
       # is checked on its own: a failed install must not fall back, unseen, on the runner's own Rust.
       - name: Install Rust
         run: |
-          rustup toolchain install stable --profile minimal --no-self-update
+          rustup toolchain install $env:RUST_RELEASE --profile minimal --no-self-update
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          rustup default stable
+          rustup default $env:RUST_RELEASE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           rustc --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

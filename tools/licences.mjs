@@ -1228,7 +1228,26 @@ function collectRustRuntime(rust) {
     return;
   }
 
-  const named = [...new Set([...html.matchAll(/<b>License:<\/b>\s*([^<]+)/g)].map((m) => m[1].replace(/\s+/g, ' ').trim()))].sort(cmp);
+  // Each licence the page names, with what it names it for: a package, under its heading, or the
+  // toolchain's own files, which come before the first package.
+  const namedFor = new Map();
+  let entry = 'the in-tree files';
+  for (const m of html.matchAll(/<h3>\s*📦\s*([^<]+?)\s*<\/h3>|<b>License:<\/b>\s*([^<]+)/g)) {
+    if (m[1] !== undefined) {
+      entry = m[1];
+      continue;
+    }
+    const value = m[2].replace(/\s+/g, ' ').trim();
+    if (!namedFor.has(value)) namedFor.set(value, new Set());
+    namedFor.get(value).add(entry);
+  }
+  const named = [...namedFor.keys()].sort(cmp);
+  /** " for rug-1.30.0 and gmp-mpfr-sys-1.7.1": a person has to look those up, so the message names them. */
+  const whose = (value) => {
+    const entries = [...namedFor.get(value)].sort(cmp);
+    const shown = entries.slice(0, 6).join(', ');
+    return ` for ${shown}${entries.length > 6 ? ` and ${entries.length - 6} more` : ''}`;
+  };
   if (named.length === 0) {
     problem(label, `${docs}/COPYRIGHT-library.html names no licence for any crate (no "License:" lines), so it cannot be told what the standard library is under; the page has a new layout and this tool has to be taught it`);
     return;
@@ -1240,15 +1259,15 @@ function collectRustRuntime(rust) {
     try {
       tree = parseExpression(value);
     } catch (error) {
-      problem(label, `its notices name the licence "${value}", which this tool cannot read: ${error.message}`);
+      problem(label, `its notices name the licence "${value}"${whose(value)}, which this tool cannot read: ${error.message}`);
       continue;
     }
     const chosen = elect(tree, []); // no texts to look for here (the page is carried whole); only the terms are judged
     level = Math.max(level, chosen.level);
     for (const id of chosen.ids) {
       const kind = classify(id);
-      if (kind === 'copyleft') problem(label, `its notices name the licence "${value}", where "${id}" is copyleft and reaches a program handed out as a binary`);
-      else if (kind === 'unknown') problem(label, `its notices name the licence "${value}", where "${id}" is not one this tool recognises; decide whether it is acceptable and add it to the lists at the top of tools/licences.mjs`);
+      if (kind === 'copyleft') problem(label, `its notices name the licence "${value}"${whose(value)}, where "${id}" is copyleft and reaches a program handed out as a binary. The page lists more than is linked into a program, so first find out whether that code is; this tool cannot tell`);
+      else if (kind === 'unknown') problem(label, `its notices name the licence "${value}"${whose(value)}, where "${id}" is not one this tool recognises; decide whether it is acceptable and add it to the lists at the top of tools/licences.mjs`);
       else if (kind === 'review') reviewIds.add(id);
     }
   }

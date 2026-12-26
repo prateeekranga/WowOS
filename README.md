@@ -141,8 +141,8 @@ order of work is in [docs/ROADMAP.md](docs/ROADMAP.md).
 - Windows 11, version 22H2 or later (WebView2 is part of it).
 - [Rust](https://rustup.rs) 1.90 or later and [Node.js](https://nodejs.org) 24 or later.
 - A linker, one of:
-  - Microsoft's C++ Build Tools (the usual choice for Rust on Windows; not yet tried with this
-    project), or
+  - Microsoft's C++ Build Tools (the usual choice for Rust on Windows; the checks on GitHub compile
+    and test with them, but a finished program has not been made this way yet), or
   - the llvm-mingw toolchain, which needs no installer and no administrator rights. A script in
     this repository fetches it. WowOS has been built this way so far.
 
