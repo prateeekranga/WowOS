@@ -653,11 +653,12 @@ mod tests {
 
     const ALL: DROPEFFECT = DROPEFFECT(DROPEFFECT_COPY.0 | DROPEFFECT_MOVE.0 | DROPEFFECT_LINK.0);
 
+    /// A folder of the test's own, spelled as the Shell spells it: see `written_out`.
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("wowos-drops-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        dir
+        crate::util::written_out(&dir)
     }
 
     fn file(dir: &Path, name: &str) -> String {

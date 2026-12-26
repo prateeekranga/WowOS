@@ -417,11 +417,12 @@ mod tests {
 
     // With Windows -----------------------------------------------------------------------------------------
 
+    /// A folder of the test's own, spelled as the Shell spells it: see `written_out`.
     fn scratch(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("wowos-open-with-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        dir
+        crate::util::written_out(&dir)
     }
 
     #[test]
