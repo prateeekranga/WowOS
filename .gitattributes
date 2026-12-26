@@ -1,0 +1,8 @@
+# Text is stored and checked out with LF line ends on every machine, whatever Git's own setting is.
+* text=auto eol=lf
+
+# Pictures and icons are bytes, never text.
+*.png binary
+*.ico binary
+*.webp binary
+*.jpg binary

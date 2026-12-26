@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  One film, sound or drawing, for Quick Preview. It is shown in a frame of another site than the program's own pages, so the web engine
+  runs it in a process of its own, which knows nothing of the program and can ask it for nothing: anyone may have made the file.
+
+  The address is `/<word>/frame?<kind>&<scheme>`, and the file is at `/<word>`. The page around it is told how large it is, or that the
+  web engine cannot show it, and says only one thing itself: that it is not to be heard any more.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Preview</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        user-select: none;
+      }
+      img,
+      video,
+      audio {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      audio::-webkit-media-controls-enclosure {
+        background: rgb(127 127 127 / 0.16);
+      }
+      /* It is switched off below, and would stay there greyed out. */
+      video::-webkit-media-controls-fullscreen-button {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const [kind, scheme] = location.search.slice(1).split('&');
+      const tell = (message) => parent.postMessage(message, '*');
+      document.documentElement.style.colorScheme = scheme;
+      addEventListener('contextmenu', (event) => event.preventDefault());
+
+      const shown = document.createElement({ drawing: 'img', sound: 'audio' }[kind] ?? 'video');
+      shown.addEventListener('error', () => tell({ failed: true }));
+      if (kind === 'drawing') {
+        shown.alt = '';
+        shown.draggable = false;
+        shown.addEventListener('load', () => tell({ width: shown.naturalWidth, height: shown.naturalHeight }));
+      } else {
+        shown.autoplay = true;
+        shown.controls = true;
+        // With these, nothing is left for the menu of the player, for which there would be no room.
+        shown.controlsList = 'nodownload nofullscreen noremoteplayback noplaybackrate';
+        shown.disablePictureInPicture = true;
+        shown.disableRemotePlayback = true;
+        // It has been put away, and fades for a moment.
+        addEventListener('message', (event) => {
+          if (event.source === parent && event.data?.hush) shown.muted = true;
+        });
+        // A sound has no size, and neither has a film of which only the sound can be played.
+        shown.addEventListener('loadedmetadata', () => tell(kind === 'video' && !shown.videoWidth ? { failed: true } : { width: shown.videoWidth ?? 0, height: shown.videoHeight ?? 0 }));
+      }
+      shown.src = location.pathname.replace(/\/frame$/, '');
+      document.body.append(shown);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+# Build output
+/target/
+/ui/dist/
+/src-tauri/gen/schemas/
+node_modules/
+
+# Copies of the built program, to run or pass on (the second pair: copies from when it was called Oriel)
+/WowOS/
+/WowOS*.zip
+/Oriel/
+/Oriel*.zip
+
+# Programs and archives are never sources, wherever they lie
+*.exe
+*.dll
+*.msi
+*.zip
+
+# Local toolchain downloaded by tools/get-toolchain.ps1
+/.toolchain/
+
+# Written by tools/licences.mjs (and so by tools/make-installer.ps1); shipped with the installer
+/THIRD-PARTY-LICENSES.txt
+/THIRD-PARTY-LICENSES.txt.partial
+
+# Private working notes and local tool settings
+/research/
+/.claude/
+/graphify-out/
+
+# Logs and editor files
+*.log
+.vscode/
+.idea/
+Thumbs.db

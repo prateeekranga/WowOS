@@ -1,0 +1,37 @@
+{
+  "tints": {
+    "dark": { "bar": [24, 27, 34], "shelf": [24, 27, 34], "panel": [34, 37, 45] },
+    "light": { "bar": [250, 251, 253], "shelf": [250, 251, 253], "panel": [248, 249, 252] }
+  },
+  "steps": {
+    "frosted": {
+      "dark": {
+        "bar": { "clear": [0.2, 104], "thin": [0.42, 104], "standard": [0.64, null], "dense": [0.82, null] },
+        "shelf": { "clear": [0.16, 150], "thin": [0.3, null], "standard": [0.44, null], "dense": [0.74, null] },
+        "panel": { "clear": [0.45, 70], "thin": [0.66, 70], "standard": [0.84, null], "dense": [0.93, null] }
+      },
+      "light": {
+        "bar": { "clear": [0.16, 131], "thin": [0.34, 131], "standard": [0.5, null], "dense": [0.76, null] },
+        "shelf": { "clear": [0.16, 90], "thin": [0.34, null], "standard": [0.5, null], "dense": [0.76, null] },
+        "panel": { "clear": [0.4, 192], "thin": [0.6, 192], "standard": [0.76, null], "dense": [0.9, null] }
+      }
+    },
+    "liquid": {
+      "dark": {
+        "bar": { "clear": [0.04, 108], "thin": [0.12, 108], "standard": [0.2, 108], "dense": [0.46, 92] },
+        "shelf": { "clear": [0.02, 160], "thin": [0.09, 150], "standard": [0.16, 142], "dense": [0.38, 112] },
+        "panel": { "clear": [0.2, 80], "thin": [0.33, 78], "standard": [0.46, 74], "dense": [0.64, 70] }
+      },
+      "light": {
+        "bar": { "clear": [0.06, 131], "thin": [0.15, 131], "standard": [0.24, 131], "dense": [0.5, 150] },
+        "shelf": { "clear": [0.04, 88], "thin": [0.12, 92], "standard": [0.2, 96], "dense": [0.42, 130] },
+        "panel": { "clear": [0.24, 186], "thin": [0.39, 188], "standard": [0.54, 192], "dense": [0.68, 200] }
+      }
+    }
+  },
+  "grid": {
+    "less": { "top": 0.36, "bottom": 0.42, "limit": 108 },
+    "usual": { "top": 0.6, "bottom": 0.66, "limit": null },
+    "more": { "top": 0.78, "bottom": 0.84, "limit": null }
+  }
+}

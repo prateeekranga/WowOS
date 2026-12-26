@@ -1,0 +1,34 @@
+[package]
+name = "wowos"
+description = "A menu bar, dock and launcher for Windows."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+log = { workspace = true }
+wowos-paint = { path = "../crates/wowos-paint" }
+wowos-shell = { path = "../crates/wowos-shell" }
+percent-encoding = "2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2", features = [] }
+# Needed only to name the "a web engine process failed" handler (engine.rs); nothing else
+# re-exports it. The version Tauri and wry already use, so it is compiled once: keep it in step
+# with Tauri's.
+webview2-com = "0.39"
+
+[dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"]
+
+[features]
+# Builds the interface into the program. Without it the program loads the interface from the
+# development server, which is what `npm run tauri dev` and a plain `cargo run` want.
+custom-protocol = ["tauri/custom-protocol"]

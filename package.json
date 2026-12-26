@@ -1,0 +1,33 @@
+{
+  "name": "wowos",
+  "private": true,
+  "version": "0.4.0",
+  "description": "A menu bar, a dock, an app grid and one search field for your Windows 11 desktop, written from scratch.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config ui/vite.config.ts",
+    "build": "vite build --config ui/vite.config.ts",
+    "preview": "vite preview --config ui/vite.config.ts",
+    "check": "svelte-check --workspace ui --tsconfig ./tsconfig.json",
+    "test": "vitest run --config ui/vite.config.ts",
+    "tauri": "tauri",
+    "release": "npm run build && node tools/release.mjs",
+    "licences": "node tools/licences.mjs",
+    "installer": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/make-installer.ps1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^24.19.5",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

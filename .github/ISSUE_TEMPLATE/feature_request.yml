@@ -1,0 +1,31 @@
+name: An idea
+description: Something WowOS could do, or do better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The order of work, and what has been left out on purpose, is in
+        [docs/ROADMAP.md](https://github.com/prateeekranga/WowOS/blob/main/docs/ROADMAP.md). Please look there first.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: The thing you are trying to get done, not yet how WowOS should do it. "I want to see which apps play sound" says more than "add a mixer".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: What you would see and click. If another program does it well, describe what it does in your own words. Do not paste its code, pictures or text.
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do today instead
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Taking part
+      options:
+        - label: I would like to build this myself, and will wait for an answer here before I start.

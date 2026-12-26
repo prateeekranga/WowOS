@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = ["crates/wowos-shell", "crates/wowos-guard", "crates/wowos-paint", "src-tauri"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+authors = ["The WowOS contributors"]
+
+[workspace.dependencies]
+# Pinned to the version Tauri's own dependencies use, so the crate is compiled once.
+windows = "0.62"
+windows-core = "0.62"
+# The lists and the asynchronous answers of Windows' newer calls. The `windows` crate uses both itself: keep them in step with it,
+# and without default features, which would make them other crates than the ones it was built with, and build it again.
+windows-collections = { version = "0.3", default-features = false }
+windows-future = { version = "0.3", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+
+[profile.dev]
+# No debug information: panics still name their file and line, and builds link faster and use
+# far less memory and disk. Set `debug = "line-tables-only"` locally when you need backtraces.
+debug = 0
+incremental = false
+
+# It only does sums, for every pixel of a picture: without this a wallpaper takes many seconds in a development build.
+[profile.dev.package.wowos-paint]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"
+panic = "abort"

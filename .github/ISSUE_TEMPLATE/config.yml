@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/prateeekranga/WowOS/security/advisories/new
+    about: Something that could be used against other people. Only the maintainers see what you write there.
+  - name: A question, or showing your desktop
+    url: https://github.com/prateeekranga/WowOS/discussions
+    about: How to do something, whether something is meant to be so, or a look you have made.

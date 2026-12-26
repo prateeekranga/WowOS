@@ -1,0 +1,109 @@
+# The checks CONTRIBUTING.md asks for before a change, run on a Windows machine owned by GitHub.
+#
+# WowOS talks to Windows, so only a Windows runner can build it. A hosted runner has Microsoft's
+# C++ Build Tools, so Rust uses its default (MSVC) toolchain here. The project has so far been
+# built only with llvm-mingw (see CONTRIBUTING.md), so this workflow is also the first time the
+# Build Tools route is tried. If it fails for a reason that has nothing to do with a change, that
+# route is the first thing to look at.
+#
+# It publishes nothing, signs nothing and uses no secrets.
+#
+# The three actions below are pinned to the full commit they were on when this was written, with the
+# release in a comment, so a tag that is moved later cannot run other code here. .github/dependabot.yml
+# proposes newer ones as pull requests; read what changed before merging one.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The token can read the repository and nothing else.
+permissions:
+  contents: read
+
+# A newer push to the same branch makes an older run pointless.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Check and test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Get the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # CONTRIBUTING.md: Node.js 24 or later. The npm download cache is keyed by package-lock.json.
+      - name: Install Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # CONTRIBUTING.md and Cargo.toml: Rust 1.90 or later (rust-version). Stable satisfies that.
+      # A multi-line PowerShell step reports only the exit code of its last command, so every command
+      # is checked on its own: a failed install must not fall back, unseen, on the runner's own Rust.
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup default stable
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustc --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Caches the downloaded crates and the compiled dependencies, keyed by Cargo.lock.
+      # This is the one action here that does not come from GitHub itself.
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Check the interface (svelte-check)
+        run: npm run check
+
+      - name: Test the interface (vitest)
+        run: npm test
+
+      # The production build of the interface, the one a release program embeds. It leaves ui/dist in
+      # place for "Check the release configuration" below. The other Rust steps do not read it: without
+      # the custom-protocol feature, Tauri embeds nothing and loads the interface from the dev server.
+      - name: Build the interface
+        run: npm run build
+
+      # --locked: fail if Cargo.lock does not match the manifests, so the committed lock file is the
+      # one that is tested.
+      - name: Check the Rust workspace
+        run: cargo check --workspace --all-targets --locked
+
+      - name: Test the Rust workspace
+        run: cargo test --workspace --locked
+
+      # What a release build adds is the interface inside the program: with custom-protocol, Tauri's
+      # macros read ui/dist (tauri.conf.json's frontendDist) and embed it while the code is compiled.
+      # Nothing above turns that on, so without this step a change that breaks the embedded build would
+      # pass here and fail on release day. cargo check expands the macros, so the interface is read and
+      # processed, but it links nothing and does not use the release profile (lto, panic = abort).
+      - name: Check the release configuration (interface embedded)
+        run: cargo check -p wowos --features custom-protocol --locked
+
+      # The licence list that ships with the installer is generated from Cargo.lock, package-lock.json
+      # and the Rust toolchain's own notices for the standard library. This fails on a dependency whose
+      # licence is missing, unrecognised (a LicenseRef-... included), copyleft, or weak-terms (MPL and
+      # the like) that nobody has accepted in tools/licences.mjs, and on a licence file hidden below a
+      # package's top folder that nobody has looked at, so a change that adds one is caught here and
+      # not on release day. Writes nothing. It lists for Microsoft's tools, the toolchain used here.
+      - name: Check third-party licences
+        run: node tools/licences.mjs --check

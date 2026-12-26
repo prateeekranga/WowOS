@@ -1,0 +1,261 @@
+/* Design tokens and base rules shared by every surface. */
+
+:root {
+  --font-text: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+
+  /* WowOS's own blue, with white on it at 4.72:1. It counts until the first state is there, and for anything with no scheme: the accent that a surface
+     draws is the one for its scheme of glass (below). */
+  --accent: #2a6fe0;
+  --accent-fg: #fff;
+  /* A fill only (a dot, a disc, a bar): white on it is 4.83:1. For red text use --danger-text. */
+  --danger: #d6322c;
+
+  /* What the App Grid lays over the blurred wallpaper, top and bottom of the screen. The Grid is always dark,
+     and its white names are 4.7:1 or better over any wallpaper. */
+  --grid-overlay-top: rgb(12 14 20 / 0.6);
+  --grid-overlay-bottom: rgb(12 14 20 / 0.66);
+
+  /* One easing for things that arrive, one for things that respond to a press. */
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.2, 1);
+  /* A spring with a little overshoot, for panels that open. */
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%,
+    1.108 26%, 1.1 27.9%, 1.078 30.4%, 1.019 37.1%, 0.997 40.6%, 0.986 44.6%, 0.984 48.8%, 1.001 66.7%,
+    1.002 75.3%, 1
+  );
+
+  --radius-menu: 12px;
+  --radius-row: 7px;
+  --radius-panel: 22px;
+  --radius-shelf: 20px;
+
+  /* The fine ring that a mark or a thin line gets where the limit on the picture does not cover it (the limit covers text): none, unless the glass is
+     clear (below). Written everywhere as `box-shadow: 0 0 0 1px var(--mark-ring)` for dots and lines and `filter: drop-shadow(0 0 0.5px var(--mark-ring))`
+     for symbols. Not called `--ring`: that is the outline of a contrast theme. */
+  --mark-ring: transparent;
+
+  color-scheme: dark;
+}
+
+/* Glass that reads as dark: light text. */
+[data-scheme='dark'] {
+  /* The accent in force, made safe for dark glass (3:1 on the solid panel, and the text on it 4.5:1): `settings/accent.ts` works it out and `taste.svelte.ts`
+     writes it on the root element. WowOS's blue is what it stays until the state has come, and what it is for a person who chose nothing. */
+  --accent: var(--accent-dark, #2a6fe0);
+  --accent-fg: var(--accent-fg-dark, #fff);
+  --fg: rgb(255 255 255 / 0.94);
+  /* Secondary text: 4.6:1 or better on a Hub or Today tile over any wallpaper. */
+  --fg-dim: rgb(255 255 255 / 0.72);
+  /* Not for text a person has to read (it is under 3:1): disabled things, and nothing else. */
+  --fg-faint: rgb(255 255 255 / 0.36);
+  --hover: rgb(255 255 255 / 0.13);
+  --press: rgb(255 255 255 / 0.2);
+  --separator: rgb(255 255 255 / 0.13);
+  /* The dock's shelf. It holds no text, so it stays this light. */
+  --glass-tint: rgb(24 27 34 / 0.44);
+  /* The menu bar, which does hold text: denser than the shelf so white stays 4.8:1 over a bright patch. */
+  --bar-tint: rgb(24 27 34 / 0.64);
+  --glass-solid: rgb(32 35 42);
+  --glass-edge: rgb(255 255 255 / 0.16);
+  --glass-rim: rgb(0 0 0 / 0.38);
+  /* Menus, Hub, Today, Search: --fg is 6.5:1 and --fg-dim 4.6:1 on a tile over the brightest wallpaper. */
+  --panel-tint: rgb(34 37 45 / 0.84);
+  /* The ground of the dock's name label, which has windows behind it and no picture: the same at every strength and kind of glass, so it is not
+     among the tints that `paneStyle` sets. */
+  --label-tint: rgb(34 37 45 / 0.84);
+  --panel-solid: rgb(38 41 49);
+  /* Red for text on a panel: 4.8:1 or better over any wallpaper. */
+  --danger-text: #ffa59f;
+  /* The keyboard focus ring on glass: 4.5:1 or better against a panel over any wallpaper. */
+  --focus: #8ab8ff;
+  /* The outline that keeps a control's edge visible; the dark theme's own fills are contrast enough. */
+  --control-edge: transparent;
+  --tile: rgb(255 255 255 / 0.09);
+  --well: rgb(255 255 255 / 0.13);
+  --text-shadow: 0 0 1px rgb(0 0 0 / 0.28), 0 1px 2px rgb(0 0 0 / 0.16);
+  /* Ends inside the 28 pixels that the window of a panel, the previews, Quick Preview or Search has around what it shows: a larger one
+     is cut off there, which is seen as a faint rectangle. */
+  --shadow-panel: 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 8px 20px rgb(0 0 0 / 0.38), 0 2px 7px rgb(0 0 0 / 0.24);
+  color-scheme: dark;
+}
+
+/* Glass that reads as light: dark text. */
+[data-scheme='light'] {
+  /* The same for light glass: the colour is darkened where it has to be, and the text on it is black where white would not read. */
+  --accent: var(--accent-light, #2a6fe0);
+  --accent-fg: var(--accent-fg-light, #fff);
+  --fg: rgb(0 0 0 / 0.88);
+  /* Secondary text: 4.9:1 or better on a panel over any wallpaper. */
+  --fg-dim: rgb(0 0 0 / 0.62);
+  /* Not for text a person has to read (it is under 3:1): disabled things, and nothing else. */
+  --fg-faint: rgb(0 0 0 / 0.34);
+  --hover: rgb(0 0 0 / 0.08);
+  --press: rgb(0 0 0 / 0.14);
+  --separator: rgb(0 0 0 / 0.1);
+  --glass-tint: rgb(250 251 253 / 0.5);
+  /* The menu bar: the same as the shelf in the light scheme, where it already reads at 4.7:1 over black. */
+  --bar-tint: rgb(250 251 253 / 0.5);
+  --glass-solid: rgb(240 242 246);
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass-rim: rgb(0 0 0 / 0.14);
+  --panel-tint: rgb(248 249 252 / 0.76);
+  --label-tint: rgb(248 249 252 / 0.76);
+  --panel-solid: rgb(244 245 249);
+  /* Red for text on a panel: 4.8:1 or better over any wallpaper. */
+  --danger-text: #8c1d18;
+  /* The keyboard focus ring on glass: 3.6:1 or better against a panel over any wallpaper. */
+  --focus: #1b58b8;
+  /* 4:1 on white: the edge of a switch, a slider or a segment, which are white or grey on white in this scheme. */
+  --control-edge: rgb(0 0 0 / 0.5);
+  --tile: rgb(255 255 255 / 0.6);
+  --well: rgb(0 0 0 / 0.1);
+  --text-shadow: none;
+  --shadow-panel: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 8px 20px rgb(0 0 0 / 0.2), 0 2px 7px rgb(0 0 0 / 0.12);
+  color-scheme: light;
+}
+
+/* The ring is there on liquid glass and on frosted glass at the clear and thin steps, where the picture behind a mark can be as bright as the mark
+   (dark glass) or as dark (light glass). Dark glass has light marks, so its ring is dark; light glass the other way. 0.45 and 0.7 give light marks
+   and dark ones 3:1 against the ring over the brightest and the darkest picture that the limit lets through, at every step (`app.contrast.test.ts`).
+   Solid glass has no picture, and a Windows contrast theme draws no glass. */
+@media not (forced-colors: active) {
+  [data-scheme='dark'][data-material='liquid']:not([data-glass='solid']),
+  [data-scheme='dark'][data-glass='clear'],
+  [data-scheme='dark'][data-glass='thin'] {
+    --mark-ring: rgb(0 0 0 / 0.45);
+  }
+
+  [data-scheme='light'][data-material='liquid']:not([data-glass='solid']),
+  [data-scheme='light'][data-glass='clear'],
+  [data-scheme='light'][data-glass='thin'] {
+    --mark-ring: rgb(255 255 255 / 0.7);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font: 13px/1.25 var(--font-text);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+  /* Shell surfaces are not documents: no text caret, no rubber-band scrolling, no drag ghosts. */
+  overscroll-behavior: none;
+  -webkit-user-drag: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: default;
+}
+
+/* The ring has a token of its own so that it stays visible whatever the accent is: Settings follows the
+   Windows accent, which can be as pale as gold or as dark as purple, and sets its own --focus. */
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 1px;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Present for assistive technology, invisible and out of the way for everyone else. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The same for a person who asked WowOS itself for fewer animations: lib/taste.svelte.ts puts data-still on the root element while Windows
+   or WowOS says to keep still, so a page needs only this and not the media query above. */
+html[data-still] *,
+html[data-still] *::before,
+html[data-still] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+/* Windows contrast themes. The engine then replaces every text, background, border and outline colour with
+   a system colour and drops shadows. Each component adds its own block below its rules; what is shared is
+   here. Never set forced-color-adjust on html or body: it is inherited and would switch this off for the page. */
+@media (forced-colors: active) {
+  :root,
+  [data-scheme] {
+    /* The tokens that carry colour become system colours, so a component that opts out of the replacement
+       (forced-color-adjust: none, for a "current item" cue) and still reads a token gets a pair that works. */
+    --fg: CanvasText;
+    --fg-dim: CanvasText;
+    --fg-faint: GrayText;
+    --accent: Highlight;
+    --accent-fg: HighlightText;
+    --focus: Highlight;
+    --control-edge: ButtonText;
+    --separator: CanvasText;
+    --text-shadow: none;
+    --shadow-panel: none;
+    --mark-ring: transparent;
+
+    /* Outlines for the component blocks, because shadows do not survive: `outline: var(--ring)` with
+       `outline-offset: -1px` draws an edge without moving anything. */
+    --ring: 1px solid CanvasText;
+    --ring-button: 1px solid ButtonText;
+    --ring-hot: 2px solid Highlight;
+  }
+
+  /* The engine paints a plate behind each line of text there. With the lines as close as usual, the plate of one line covers the
+     feet of letters such as g in the line above it. */
+  body {
+    line-height: 1.4;
+  }
+
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

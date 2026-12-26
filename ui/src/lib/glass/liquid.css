@@ -1,0 +1,82 @@
+/* The tokens of liquid glass and the shapes that belong to it, for every surface that has its root element carry data-material='liquid' (together with
+   data-scheme, on the same element). Loaded once by the page. Nothing here applies to frosted glass, and nothing in a Windows contrast theme, which draws
+   no glass and keeps its own colours.
+
+   The numbers of the tokens are calculated, not chosen: with them every text pair of every step of the glass keeps 4.5:1 (focus ring 3:1) over any
+   wallpaper. With the frosted values that does not hold. The worst case, the greys, is in `liquid.css.test.ts`: a different number has to pass there. */
+
+@media not (forced-colors: active) {
+  /* How a surface that opens comes in on liquid glass: it grows out of what opened it, from .86 of its size, with an overshoot of 1.4 % at most (the window it
+     is drawn in has 28 pixels round it, and the lift of the sheet ends inside them). `transform-origin` is the surface's own. */
+  [data-material='liquid'] {
+    --grow-from: 0.86;
+    --grow-ease: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+
+  [data-material='liquid'][data-scheme='dark'] {
+    --fg-dim: rgb(255 255 255 / 0.8);
+    --press: rgb(255 255 255 / 0.17);
+    --tile: rgb(255 255 255 / 0.075);
+    /* What the pointer is over in the menu bar, and the menu that is open there. The bar is the clearest glass that text lies on, and plain white over the
+       brightest picture that its limit lets through would take the text to 3.3:1. A light grey lifts dark glass in the same way and leaves glass that is
+       bright already as it is, where the light along the rim of the piece tells it. */
+    --bar-hover: rgb(120 120 124 / 0.24);
+    --bar-press: rgb(120 120 124 / 0.38);
+    --danger-text: #ffbab5;
+    --focus: #9cc3ff;
+    /* A thinner piece of glass inside the sheet: a tile, a key, a field. Light along the rim, and a little shade beneath. */
+    --piece:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.14), inset 0 1px 1px -0.5px rgb(255 255 255 / 0.5), inset 0 -1px 1px -0.5px rgb(255 255 255 / 0.22),
+      0 1px 5px rgb(0 0 0 / 0.1);
+    /* The sheet lifts off what is behind it. It ends inside the 28 pixels that the window of a panel has around the glass. */
+    --lift: 0 0 0 0.5px rgb(0 0 0 / 0.22), 0 6px 20px rgb(0 0 0 / 0.26), 0 1px 4px rgb(0 0 0 / 0.16);
+    /* The drop of glass that a held slider's knob becomes (`Drop.svelte`): a little light in its body, light along its rim, a shadow below. */
+    --drop-body: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06));
+    --drop:
+      0 2px 8px rgb(0 0 0 / 0.28), 0 0 0 0.5px rgb(0 0 0 / 0.18), inset 0 1.5px 2px -0.5px rgb(255 255 255 / 0.95), inset 0 -1.5px 2px -0.5px rgb(255 255 255 / 0.6),
+      inset 0 0 6px rgb(255 255 255 / 0.35);
+  }
+
+  [data-material='liquid'][data-scheme='light'] {
+    --fg-dim: rgb(0 0 0 / 0.64);
+    --tile: rgb(255 255 255 / 0.42);
+    --danger-text: #7a1712;
+    --focus: #1850aa;
+    --piece:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.7), inset 0 1px 1px -0.5px #fff, inset 0 -1px 1px -0.5px rgb(255 255 255 / 0.8), 0 1px 5px rgb(0 0 0 / 0.08);
+    --lift: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 6px 20px rgb(0 0 0 / 0.16), 0 1px 4px rgb(0 0 0 / 0.1);
+    /* On light glass the dark things under the drop (the edge of the track, which the lens makes wide) would make its body darker than the tile, a grey
+       smudge. Its body is lit from above instead: lighter than the tile all over, with a white rim and a soft shadow below. */
+    --drop-body: linear-gradient(rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.8));
+    --drop:
+      0 3px 10px rgb(40 50 90 / 0.22), 0 0 0 0.5px rgb(30 40 80 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.95), inset 0 2px 3px -1px #fff,
+      inset 0 -2px 3px -1px rgb(255 255 255 / 0.9);
+  }
+
+  /* A piece of glass: its own fill comes from --tile, the light on its rim from here. `piece()` sets the attribute. */
+  [data-material='liquid'] [data-piece] {
+    box-shadow: var(--piece);
+  }
+
+  /* What is switched on has more light on it: along the top, and a glow from beneath, which reaches `--on-glow` up (a larger control sets more).
+     Light on dark glass and on light glass alike. */
+  [data-material='liquid'] [data-on] {
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.25), inset 0 1px 1px -0.5px rgb(255 255 255 / 0.75),
+      inset 0 calc(-1 * var(--on-glow, 4px)) calc(var(--on-glow, 4px) + 2px) calc(-1 * var(--on-glow, 4px)) rgb(255 255 255 / 0.35);
+  }
+
+  /* A small round control that is switched off keeps only a faint rim. */
+  [data-material='liquid'] [data-off] {
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.12), inset 0 1px 1px -0.5px rgb(255 255 255 / 0.4);
+  }
+
+  /* The chosen row of a menu or of Search: the plain accent with the text colour that goes with it, and light along its rim and its top edge. The light is
+     the shadow alone: mixing white into the top of the colour, as the drawing did, takes the text on it under 4.5:1 for every one of the eight accents
+     (WowOS's blue: 4.0). What stands at its right (a shortcut, the kind of the row) has the colour of the text, which the surface says for itself. */
+  [data-material='liquid'] [data-chosen] {
+    background: var(--accent);
+    color: var(--accent-fg);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.3), inset 0 1px 1px -0.5px rgb(255 255 255 / 0.65);
+  }
+}

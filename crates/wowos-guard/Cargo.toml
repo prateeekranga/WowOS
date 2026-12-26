@@ -1,0 +1,17 @@
+[package]
+name = "wowos-guard"
+description = "Puts the Windows taskbar back if WowOS ends without doing so. Started by WowOS; not meant to be run by hand."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+log = { workspace = true }
+wowos-shell = { path = "../wowos-shell" }
+
+# The crate Tauri itself uses to write a name and a version into `wowos.exe`: keep it in step with tauri-build.
+[build-dependencies]
+tauri-winres = "0.3"

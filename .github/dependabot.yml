@@ -1,0 +1,18 @@
+# Keeps the GitHub Actions that .github/workflows/ci.yml uses up to date.
+#
+# Each action there is pinned to a full commit, with its release in a comment. Dependabot reads that
+# comment, and a pull request moves the commit and the comment together. It does not take part in
+# anything else: Rust crates and npm packages are not listed on purpose, because a change to
+# Cargo.lock or package-lock.json also changes what ships and what tools/licences.mjs has to read.
+#
+# A new pull request here runs the same CI as any other. Read the action's release notes before
+# merging it: these actions run in a job that can read the repository.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    labels: []
